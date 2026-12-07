@@ -17,18 +17,41 @@ D1 Manager is a web UI and API for Cloudflare D1, a serverless SQL database. It 
 
 ## Setup
 
+### Cloudflare Workers
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/JacobLinCool/d1-manager)
+
+1. Click **Deploy to Cloudflare** above, or fork this repo and connect it with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) in the Cloudflare dashboard:
+    - Build command: `pnpm build`
+    - Deploy command: `npx wrangler deploy`
+2. Or deploy from your terminal (requires Node.js and pnpm):
+
+    ```sh
+    pnpm install
+    pnpm run deploy
+    ```
+
+    To test the production build locally in the Workers runtime, run `pnpm build && npx wrangler dev`.
+
+3. Protect your Worker URL with [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/).
+4. **Bind databases** to `DB` or `DB_*` under your Worker's **Settings** > **Bindings** (or declare `d1_databases` in `wrangler.jsonc`). You can also list or create D1 databases from the terminal with the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/) (for example, `cf d1 list`).
+
+> Note: This project deploys to Workers with `@sveltejs/adapter-cloudflare`, [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), and `wrangler.jsonc` because `cf` and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) do not support SvelteKit project builds yet. Once SvelteKit support is available in `cf`, you can convert `wrangler.jsonc` with `cf migrate`.
+
+### Cloudflare Pages
+
 1. Fork this repo
 2. Setup a **Cloudflare Pages** with the forked repo
-    - Select the **SveltKit** framework preset.
+    - Select the **SvelteKit** framework preset.
     - Build command: `npm run build`
     - Build output directory: `.svelte-kit/cloudflare`
-3. Use **Cloudflare Access** to protect the your site
+3. Use **Cloudflare Access** to protect your site
     - The default access rules only restrict access to preview pages, so make sure to add other urls you want protected.
 4. **Bind databases** to `DB_*` environment variables
 
 ![bind-d1](./images/bind-d1.png)
 
-> Note: You can bind multiple databases to the manager. In theis example, `DB` will be `default` in the UI, and `DB_test` will be `test`.
+> Note: You can bind multiple databases to the manager. In this example, `DB` will be `default` in the UI, and `DB_test` will be `test`.
 
 ### Environment Variables
 
